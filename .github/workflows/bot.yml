@@ -1,8 +1,16 @@
 name: CISIA CEnT-S Tracker
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '3-59/10 * * * *'
+    - cron: '0 6 * * *' # 09:00 Europe/Istanbul (UTC+3)
   workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cisia-cent-tracker
+  cancel-in-progress: false
 
 jobs:
   check:
@@ -13,7 +21,10 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install requests beautifulsoup4
-      - env:
+      - name: Check CISIA calendar
+        env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GITHUB_TOKEN: ${{ github.token }}
+          CISIA_HEALTH_CHECK: ${{ github.event.schedule == '0 6 * * *' }}
         run: python check_cisia.py
